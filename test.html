@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIT 礼品抽奖 – 1 到 91</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #e4f1ff, #c9e6ff);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #0e2a47;
+    }
+
+    .app {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+      padding: 28px 26px 26px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(121, 179, 255, 0.25), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(255, 214, 150, 0.3), transparent 55%);
+      opacity: 0.7;
+      z-index: -1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .logo-wrapper {
+      background: #f3f7ff;
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(41, 103, 178, 0.15);
+    }
+
+    .logo-wrapper img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    /* .title-block {
+      text-align: left;
+    } */
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1b3c6b;
+    }
+
+    .title-block span {
+      font-size: 0.8rem;
+      color: #5b6e90;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #435571;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subtitle .pill {
+      background: #eef4ff;
+      color: #1b50a3;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(27, 80, 163, 0.12);
+    }
+
+    .gift-zone {
+      margin-top: 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gift-box {
+      width: 190px;
+      height: 190px;
+      position: relative;
+      border-radius: 24px;
+    
+      background: linear-gradient(145deg, #b7e6f5, #f5f9fc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 15px 35px rgba(200, 219, 243, 0.5);
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(255, 255, 255, 0.7) 49%, transparent 51%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.7) 49%, transparent 51%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 46px;
+      background: linear-gradient(145deg, #f7f9ff, #d3e3ff);
+      border-radius: 18px 18px 10px 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 1.1rem;
+      color: #1b3c6b;
+      font-weight: 600;
+    }
+
+    .ribbon {
+      width: 14px;
+      height: 20px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #ff7675, #ff4b5c);
+    }
+
+    .ribbon.right {
+      transform: scaleX(-1);
+    }
+
+    .counter {
+      display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1f1305;
+    text-shadow: 0 4px 10px rgba(182, 102, 0, 0.55);
+    }
+
+    .gift-box.animate {
+      animation: pop 0.55s ease-out;
+    }
+
+    @keyframes pop {
+      0%   { transform: translateY(0) scale(1);   box-shadow: 0 15px 35px rgba(255, 179, 71, 0.5); }
+      35%  { transform: translateY(-6px) scale(1.07); box-shadow: 0 22px 40px rgba(255, 179, 71, 0.7); }
+      100% { transform: translateY(0) scale(1);   box-shadow: 0 15px 35px rgba(255, 179, 71, 0.5); }
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #5c6c84;
+    }
+
+    .stats {
+      font-size: 0.8rem;
+      color: #5c6c84;
+      margin-top: -4px;
+    }
+
+    button {
+      margin-top: 4px;
+      background: linear-gradient(135deg, #1b6cf2, #3b9dff);
+      border: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(24, 94, 195, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button span.icon {
+      font-size: 1.1rem;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(24, 94, 195, 0.55);
+      filter: brightness(1.03);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 5px 14px rgba(24, 94, 195, 0.45);
+    }
+
+    .history-block {
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .history-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #233a5f;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-title span.badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e6f0ff;
+      color: #24478f;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 90px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history span {
+      background: #f3f7ff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(45, 92, 160, 0.16);
+      color: #1d3557;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.7rem;
+      color: #8190aa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <!-- <div class="logo-wrapper">
+
+        
+        
+         <img
+          src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAJQAlAMBEQACEQEDEQH/xAAbAAACAgMBAAAAAAAAAAAAAAAFBgAEAgMHAf/EAEUQAAEDAwEFBAYIAwUIAwAAAAECAwQABREhBhIxQWETUXGBFCIykbHwFSMzQlJiocEHJNE0Q1Ph8RY1Y3KCkrLCJjZU/8QAGgEAAgMBAQAAAAAAAAAAAAAAAwQAAgUBBv/EADcRAAICAQMCAwUHBAICAwAAAAECAAMRBBIxHUETIlEyYXGBoQUjM1KRscEUJELR8PFy4RU0RP/aAAwDAQACEQMRAD8A7fUkkqSSVJJKkk8JAqS..."
+          alt="JIT 标志"
+        /> 
+      </div> -->
+      <div class="title-block">
+        <h1>JIT 礼品抽奖</h1>
+        <!-- <span>学生特别抽奖 · 号码范围 1–91</span> -->
+         <span>学生特别抽奖 </span>
+      </div>
+    </div>
+
+    <div class="subtitle">
+      <span class="pill">🎓 校园版</span>
+      <span>点击按钮抽取下一个礼品号码 🎁</span>
+    </div>
+
+    <div class="gift-zone">
+      <!-- <div class="gift-lid">
+        <div class="ribbon"></div>
+        🎁 礼品盒
+        <div class="ribbon right"></div>
+      </div> -->
+      <div class="gift-box" id="giftBox">
+        <div class="counter" id="counter">--</div>
+      </div>
+      <div class="hint">随机抽取 1 到 91 之间的整数（每次抽取相互独立，可重复）</div>
+      <div class="stats" id="statsText">已抽取次数：0</div>
+    </div>
+
+    <button id="btn">
+      <span class="icon">✨</span>
+      抽取一个号码
+    </button>
+
+    <div class="history-block">
+      <div class="history-title">
+        最近抽取
+        <span class="badge">最多 12 个</span>
+      </div>
+      <div class="history" id="history"></div>
+    </div>
+
+    <div class="footer-note">
+      JIT · 面向学生的趣味抽奖工具，可用于课堂活动、游戏与礼品抽取。
+    </div>
+  </div>
+
+
+  <script>
+  const counter = document.getElementById("counter");
+  const button = document.getElementById("btn");
+  const historyDiv = document.getElementById("history");
+  const giftBox = document.getElementById("giftBox");
+  const statsText = document.getElementById("statsText");
+
+  let history = [];
+  let drawCount = 0;
+
+  const students = [
+    { cn:"杨千玛", en:"YANGCHENMA CHHIMI", id:"2522476001" },
+    { cn:"乔纳斯", en:"TEAMO GOMES PINTO JONAS", id:"2522486002" },
+    { cn:"温菲菲", en:"CHRISTYONO FIONA YENITA", id:"2522476033" },
+    { cn:"李立格", en:"LI OLEG", id:"2522476019" },
+    { cn:"满齐", en:"MURTAZOV MANSUR", id:"2522476018" },
+    { cn:"迪亚斯", en:"ADILBAY DIAS", id:"2522476023" },
+    { cn:"贝克塔斯", en:"SERIKBAY BEKTAS", id:"2522486008" },
+    { cn:"然明", en:"GINIYATULIN RADMIR", id:"2522476030" },
+    { cn:"叶亚思", en:"SAGINBAYEV ILIYAS", id:"2522476020" },
+    { cn:"艾启翔", en:"MUHAN ABI AQUILLA", id:"2522486012" },
+    { cn:"纳瑞恩", en:"ALDZAKY NAFIS RAIHAN", id:"2522486013" },
+    { cn:"黄伟龙", en:"MUHAMMAD RIZKI", id:"2522486019" },
+    { cn:"艾德佳", en:"TAVARES EDGAR DA SILVA", id:"2522476034" },
+    { cn:"罗倜", en:"LAO SOKTITHTIARITHY", id:"2522486017" },
+    { cn:"孟安", en:"PRATHNA PISETH", id:"2522486016" },
+    { cn:"黄财华", en:"OENG UDOMPANHA", id:"2522486023" },
+    { cn:"杨财东", en:"TRY CHHAYTONG", id:"2522476003" },
+    { cn:"苏文", en:"DUONG RATHA", id:"2522486022" },
+    { cn:"舒汉", en:"SHUKENOV BATYRKHAN", id:"2522486007" },
+    { cn:"伊利亚", en:"URALBEK ILIYAS", id:"2522486010" },
+    { cn:"阿力汗", en:"SOVETOV ALIKHAN", id:"2522486009" },
+    { cn:"林大卫", en:"DEMENIN DAVID", id:"2522476005" },
+    { cn:"林肖", en:"SHORTANBAY ALIKHAN", id:"2522476017" },
+    { cn:"迪玛希", en:"KAIYRGELDI DINMUKHAMMED", id:"2522476009" },
+    { cn:"妮莎", en:"NISHAT TASNIN PAFIN", id:"2522486011" },
+    { cn:"周梅花", en:"CITRA ANGGRAINI", id:"2522476025" },
+    { cn:"玉莲", en:"HADJ ALI HADJER", id:"2522486015" },
+    { cn:"小美", en:"SAMAI MALAK NOUR EL Y", id:"2522486020" },
+    { cn:"罗莎", en:"GAHAM MAYA", id:"2522486014" },
+    { cn:"安亚", en:"EL AIDI AYA", id:"2522486018" },
+    { cn:"小梅", en:"DEMINIQ WASILA SYAMANDA", id:"2522476037" },
+    { cn:"郑雅文", en:"MICHELLE SANDRICA THEODORE", id:"2522476035" },
+    { cn:"徐佩儿", en:"CHIU PEI ER", id:"2522476038" },
+    { cn:"王小妮", en:"RITHY NITA", id:"2522476006" },
+    { cn:"卜靖恩", en:"POK JIN ERN", id:"2522476036" },
+    { cn:"林如意", en:"LIM SONITA", id:"2522476031" },
+    { cn:"康佳", en:"KARIMBIKA AUDREY MAKANAKA", id:"2522486004" },
+    { cn:"贝妮", en:"MUGANZA BENIE", id:"2522486006" },
+    { cn:"唐诗", en:"MEDDEGEDARA SEWMINI DILHARA", id:"2522476002" },
+    { cn:"贝琳达", en:"NKOMO ISABEL BELINDA", id:"2522486005" },
+    { cn:"莉迪娅", en:"MASIU MAKHIBA LYDIA", id:"2522486003" },
+    { cn:"艾成美", en:"AIAZBAYEVA ALIMA", id:"2522476021" },
+    { cn:"施心丽", en:"STAMKUL ZHANERKE", id:"2522476029" },
+    { cn:"吴丽娅", en:"UTEGENOVA LIEL", id:"2522476011" },
+    { cn:"米拉", en:"SERIKBAY KAMILA", id:"2522476016" },
+    { cn:"丽玛", en:"PRMET KALLIMA", id:"2522476010" },
+    { cn:"丽梅", en:"OVSYANNIKOVA YELIZAVETA", id:"2522476013" },
+    { cn:"丁立雅", en:"MEIIRLANKYZY DAMELIYA", id:"2522476008" },
+    { cn:"艾莉雅", en:"SAKHVZADINOVA ALIYA", id:"2522476007" },
+    { cn:"苏彬", en:"BAIZAKOVA SABINA", id:"2522476014" },
+    { cn:"娜丽", en:"SERIK NURIYA", id:"2522476012" },
+    { cn:"婉雪", en:"NI SNEZHANA", id:"2522476015" },
+    { cn:"萨雅", en:"MEKEMTAS ZHANSAYA", id:"2522476022" },
+    { cn:"张至梅", en:"CLAUDIA PRECILLIA AILSA", id:"2522476028" },
+    { cn:"高慧琳", en:"EDELINE GABRIELLA", id:"2522476026" },
+    { cn:"费雅宁", en:"WIDIONO FIONNA ANGGUN", id:"2522476032" },
+    { cn:"谭晓萍", en:"JELINCA", id:"2522476024" },
+    { cn:"钟姗姗", en:"LIANTI SANSAN FIRJI", id:"2522476027" },
+    { cn:"瑞雅", en:"JOHNSON EDWINA VICTORIA", id:"2522476004" }
+  ];
+
+  
+  function drawStudent() {
+    const s = students[Math.floor(Math.random() * students.length)];
+
+    counter.textContent = s.id + " ";
+    counter.textContent = s.id;
+
+    counter.innerHTML = `${s.id}<br>${s.cn}<br>${s.en}`;
+
+    // Animation
+    giftBox.classList.remove("animate");
+    void giftBox.offsetWidth;
+    giftBox.classList.add("animate");
+
+    // Compteur
+    drawCount++;
+    statsText.textContent = "已抽取次数：" + drawCount;
+
+    // Historique
+    history.unshift(`${s.id} - ${s.cn}`);
+    if (history.length > 12) history.pop();
+    displayHistory();
+  }
+
+  function displayHistory() {
+    historyDiv.innerHTML = "";
+    history.forEach(text => {
+      const span = document.createElement("span");
+      span.textContent = text;
+      historyDiv.appendChild(span);
+    });
+  }
+
+  button.addEventListener("click", drawStudent);
+</script>
+</body>
+</html>
+
+
